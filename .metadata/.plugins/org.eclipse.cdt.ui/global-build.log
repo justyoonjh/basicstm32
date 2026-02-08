@@ -1,0 +1,75 @@
+20:11:53 **** Incremental Build of configuration Debug for project pointer_data_type ****
+make all 
+Building file: ../pointer.c
+Invoking: GCC C Compiler
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
+../pointer.c: In function ‘main’:
+../pointer.c:6:27: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+    6 |         char *pAddress1 = 1;
+      |                           ^
+../pointer.c:6:15: warning: variable ‘pAddress1’ set but not used [-Wunused-but-set-variable]
+    6 |         char *pAddress1 = 1;
+      |               ^~~~~~~~~
+Finished building: ../pointer.c
+ 
+Building target: pointer_data_type
+Invoking: GCC C Linker
+gcc  -o "pointer_data_type" ./pointer.o   
+Finished building target: pointer_data_type
+ 
+20:13:54 **** Incremental Build of configuration Debug for project pointer_data_type ****
+make all 
+Building file: ../pointer.c
+Invoking: GCC C Compiler
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
+../pointer.c: In function ‘main’:
+../pointer.c:6:27: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+    6 |         char *pAddress1 = 1;
+      |                           ^
+Finished building: ../pointer.c
+ 
+Building target: pointer_data_type
+Invoking: GCC C Linker
+gcc  -o "pointer_data_type" ./pointer.o   
+Finished building target: pointer_data_type
+ 
+20:14:21 **** Incremental Build of configuration Debug for project pointer_data_type ****
+make all 
+Building file: ../pointer.c
+Invoking: GCC C Compiler
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
+../pointer.c: In function ‘main’:
+../pointer.c:6:27: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+    6 |         char *pAddress1 = 1;
+      |                           ^
+Finished building: ../pointer.c
+ 
+Building target: pointer_data_type
+Invoking: GCC C Linker
+gcc  -o "pointer_data_type" ./pointer.o   
+Finished building target: pointer_data_type
+ 
+20:16:15 **** Incremental Build of configuration Debug for project pointer_data_type ****
+make all 
+Building file: ../pointer.c
+Invoking: GCC C Compiler
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
+Finished building: ../pointer.c
+ 
+Building target: pointer_data_type
+Invoking: GCC C Linker
+gcc  -o "pointer_data_type" ./pointer.o   
+Finished building target: pointer_data_type
+ 
+20:17:12 **** Incremental Build of configuration Debug for project pointer_data_type ****
+make all 
+Building file: ../pointer.c
+Invoking: GCC C Compiler
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
+Finished building: ../pointer.c
+ 
+Building target: pointer_data_type
+Invoking: GCC C Linker
+gcc  -o "pointer_data_type" ./pointer.o   
+Finished building target: pointer_data_type
+ 

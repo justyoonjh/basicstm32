@@ -1,0 +1,10 @@
+01:26:30 **** Incremental Build of configuration Debug for project 002Sizeof ****
+make -j4 all 
+arm-none-eabi-size  002Sizeof.elf 
+   text	   data	    bss	    dec	    hex	filename
+   5212	     92	   1900	   7204	   1c24	002Sizeof.elf
+Finished building: default.size.stdout
+ 
+
+01:26:30 Build Finished. 0 errors, 0 warnings. (took 77ms)
+

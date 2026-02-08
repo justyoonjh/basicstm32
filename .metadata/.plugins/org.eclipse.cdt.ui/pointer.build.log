@@ -1,0 +1,15 @@
+19:56:53 **** Incremental Build of configuration Debug for project pointer ****
+make all 
+Building file: ../pointer.c
+Invoking: GCC C Compiler
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
+Finished building: ../pointer.c
+ 
+Building target: pointer
+Invoking: GCC C Linker
+gcc  -o "pointer" ./pointer.o   
+Finished building target: pointer
+ 
+
+19:56:53 Build Finished. 0 errors, 0 warnings. (took 124ms)
+
