@@ -1,0 +1,20 @@
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+int main(){
+	int Aage, Bage;
+	printf("Enter first number(integer) : ");
+	scanf("%d\n",&Aage);
+	printf("Enter Second number(integer) : ");
+	scanf("%d\n",&Bage);
+	if (Aage > Bage){
+		printf("A is older than B");
+	};
+	if (Bage > Aage){
+		printf("B is older than A");
+	};
+	else{
+		printf("Both is same age.");
+	};
+}

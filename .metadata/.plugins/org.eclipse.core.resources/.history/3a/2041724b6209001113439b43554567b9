@@ -1,0 +1,16 @@
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+
+
+int main(){
+	int age = 0;
+	printf("현재 나이 : ");
+	scanf("%d\n", &age);
+	if ( age >= 18 ){
+		printf("You can vote.\n");
+	} else {
+		printf("You can't vote.\n");
+	}
+}

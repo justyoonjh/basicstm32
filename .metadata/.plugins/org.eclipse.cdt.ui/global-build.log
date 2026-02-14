@@ -1,75 +1,18 @@
-20:11:53 **** Incremental Build of configuration Debug for project pointer_data_type ****
+17:41:58 **** Incremental Build of configuration Debug for project CalculateArea ****
 make all 
-Building file: ../pointer.c
+Building file: ../main.c
 Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-../pointer.c: In function ‘main’:
-../pointer.c:6:27: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
-    6 |         char *pAddress1 = 1;
-      |                           ^
-../pointer.c:6:15: warning: variable ‘pAddress1’ set but not used [-Wunused-but-set-variable]
-    6 |         char *pAddress1 = 1;
-      |               ^~~~~~~~~
-Finished building: ../pointer.c
+gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"main.d" -MT"main.o" -o "main.o" "../main.c"
+Finished building: ../main.c
  
-Building target: pointer_data_type
+Building target: CalculateArea
 Invoking: GCC C Linker
-gcc  -o "pointer_data_type" ./pointer.o   
-Finished building target: pointer_data_type
+gcc  -o "CalculateArea" ./main.o   
+Finished building target: CalculateArea
  
-20:13:54 **** Incremental Build of configuration Debug for project pointer_data_type ****
+17:42:03 **** Incremental Build of configuration Debug for project CalculateArea ****
 make all 
-Building file: ../pointer.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-../pointer.c: In function ‘main’:
-../pointer.c:6:27: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
-    6 |         char *pAddress1 = 1;
-      |                           ^
-Finished building: ../pointer.c
- 
-Building target: pointer_data_type
-Invoking: GCC C Linker
-gcc  -o "pointer_data_type" ./pointer.o   
-Finished building target: pointer_data_type
- 
-20:14:21 **** Incremental Build of configuration Debug for project pointer_data_type ****
+make: 'all'을(를) 위해 할 일이 없습니다.
+17:42:16 **** Incremental Build of configuration Debug for project CalculateArea ****
 make all 
-Building file: ../pointer.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-../pointer.c: In function ‘main’:
-../pointer.c:6:27: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
-    6 |         char *pAddress1 = 1;
-      |                           ^
-Finished building: ../pointer.c
- 
-Building target: pointer_data_type
-Invoking: GCC C Linker
-gcc  -o "pointer_data_type" ./pointer.o   
-Finished building target: pointer_data_type
- 
-20:16:15 **** Incremental Build of configuration Debug for project pointer_data_type ****
-make all 
-Building file: ../pointer.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-Finished building: ../pointer.c
- 
-Building target: pointer_data_type
-Invoking: GCC C Linker
-gcc  -o "pointer_data_type" ./pointer.o   
-Finished building target: pointer_data_type
- 
-20:17:12 **** Incremental Build of configuration Debug for project pointer_data_type ****
-make all 
-Building file: ../pointer.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-Finished building: ../pointer.c
- 
-Building target: pointer_data_type
-Invoking: GCC C Linker
-gcc  -o "pointer_data_type" ./pointer.o   
-Finished building target: pointer_data_type
- 
+make: 'all'을(를) 위해 할 일이 없습니다.

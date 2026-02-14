@@ -1,0 +1,6 @@
+17:42:16 **** Incremental Build of configuration Debug for project CalculateArea ****
+make all 
+make: 'all'을(를) 위해 할 일이 없습니다.
+
+17:42:16 Build Finished. 0 errors, 0 warnings. (took 70ms)
+

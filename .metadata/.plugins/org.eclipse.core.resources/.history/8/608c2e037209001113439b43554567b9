@@ -1,0 +1,31 @@
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+int main(){
+	float Aage, Bage;
+	printf("Enter first number(integer) : ");
+	scanf("%f",&Aage);
+	printf("Enter Second number(integer) : ");
+	scanf("%f",&Bage);
+	int Aintage, Bintage;
+
+	Aintage = Aage;
+	Bintage = Bage;
+
+	if ((Aintage != Aage) || (Bintage != Bage)){
+		printf("Warning! comparing only integer part.\n");
+	}
+
+	if (Aintage > Bintage){
+		printf("A is older than B");
+	}
+	else {
+		if (Bintage > Aintage){
+			printf("B is older than A");
+		}
+		else{
+			printf("Both is same age.");
+		}
+	}
+}
