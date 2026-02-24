@@ -1,0 +1,22 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void){
+
+	uint8_t somedata[10] = {0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9};
+
+	for(uint32_t i = 0; i < 10; i++){
+		somedata[i] = 0x33;
+	}
+	uint32_t nItems = sizeof(somedata) / sizeof(uint8_t);
+	array_diaplay(somedata, nItems);
+
+	return 0;
+}
+
+
+void array_diaplay(uint8_t  const* pArray, uint32_t nItems ){
+
+	for(uint32_t i = 0 ; i <nItems ; i++){
+	printf("%x\t",(*pArray + 1));
+}

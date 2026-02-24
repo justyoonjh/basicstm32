@@ -1,0 +1,10 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(){
+	int32_t nItem1, nItem2;
+	printf("Enter no elements of Array-1 and Array-2");
+	scanf("%ld %ld",&nItem1,&nItem2);
+
+	return 0;
+}

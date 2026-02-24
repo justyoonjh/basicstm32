@@ -1,0 +1,14 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(){
+
+	struct Carmodel{
+		int Carnumber;
+		int CarType;
+		char Brandname;
+	};
+	struct Carmodel MyCar = {2000, 2, "BMW"};
+
+	printf(MyCar);
+}

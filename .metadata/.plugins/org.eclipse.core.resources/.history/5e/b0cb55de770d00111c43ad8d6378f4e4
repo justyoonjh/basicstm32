@@ -1,0 +1,127 @@
+#include <stdint.h>
+#include <stdio.h>
+
+// [공유 변수]
+volatile uint8_t g_button_pressed = 0;
+uint32_t g_button_press_count = 0;
+
+// =============================================================
+// [ITM 설정]
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+void ITM_SendChar(uint8_t ch)
+{
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24)))
+    {
+        for (volatile int timeout = 0; timeout < 10000; timeout++)
+        {
+            if (*pITM_StimulusReg & 1)
+            {
+                *pITM_StimulusReg = ch;
+                break;
+            }
+        }
+    }
+}
+
+int _write(int file, char *ptr, int len)
+{
+    for (int i = 0; i < len; i++) ITM_SendChar(*ptr++);
+    return len;
+}
+
+// =============================================================
+// [레지스터 주소]
+// =============================================================
+volatile uint32_t *pClkCtrlReg        = (volatile uint32_t *)0x40023830; // RCC AHB1
+volatile uint32_t *pClkCtrlRegApb2    = (volatile uint32_t *)0x40023844; // RCC APB2
+
+volatile uint32_t *pGPIOA_MODER       = (volatile uint32_t *)0x40020000; // LED
+volatile uint32_t *pGPIOA_ODR         = (volatile uint32_t *)0x40020014;
+volatile uint32_t *pGPIOC_MODER       = (volatile uint32_t *)0x40020800; // 버튼
+
+volatile uint32_t *pSYSCFG_EXTICR4    = (volatile uint32_t *)0x40013814;
+volatile uint32_t *pEXTI_IMR          = (volatile uint32_t *)0x40013C00;
+volatile uint32_t *pEXTI_FTSR         = (volatile uint32_t *)0x40013C0C;
+volatile uint32_t *pEXTI_PR           = (volatile uint32_t *)0x40013C14;
+volatile uint32_t *pNVIC_ISER1        = (volatile uint32_t *)0xE000E104;
+
+
+// =============================================================
+// [인터럽트 핸들러]
+// =============================================================
+void EXTI15_10_IRQHandler(void)
+{
+    if (*pEXTI_PR & (1 << 13))
+    {
+        g_button_pressed = 1;
+        *pEXTI_PR |= (1 << 13); // Clear Pending
+    }
+}
+
+// =============================================================
+// [초기화 함수] ★ 여기가 핵심 수정 포인트
+// =============================================================
+void system_init(void)
+{
+    // 1. 클럭 공급 (메인 스위치 ON)
+    *pClkCtrlReg |= (1 << 0) | (1 << 2); // GPIOA, GPIOC
+    *pClkCtrlRegApb2 |= (1 << 14);       // SYSCFG
+
+    // [★ 수정] 클럭 안정화 대기 (Read-After-Write)
+    // 전기를 넣고 나서, 전기가 핀 끝까지 도달할 때까지 CPU를 잠시 멈춥니다.
+    // 이 코드가 없으면 아래의 GPIOA_MODER 설정이 무시되어 LED가 안 켜집니다.
+    volatile uint32_t dummy = *pClkCtrlReg;
+    (void)dummy;
+
+    // 2. 핀 설정
+    // PA5 (LED) -> Output (01)
+    *pGPIOA_MODER &= ~(3 << 10);
+    *pGPIOA_MODER |= (1 << 10);
+
+    // PC13 (버튼) -> Input (00)
+    *pGPIOC_MODER &= ~(3 << 26);
+
+    // 3. 인터럽트 설정
+    *pSYSCFG_EXTICR4 &= ~(0xF << 4);
+    *pSYSCFG_EXTICR4 |= (0x2 << 4); // Port C 연결
+
+    *pEXTI_FTSR |= (1 << 13); // Falling Edge
+    *pEXTI_IMR |= (1 << 13);  // Unmask
+    *pNVIC_ISER1 |= (1 << 8); // NVIC Enable
+}
+
+int main(void)
+{
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20); // FPU
+
+    // ITM 초기화
+    *pDEMCR |= (1 << 24);
+    *pITM_TraceEnReg |= (1 << 0);
+
+    system_init();
+
+    printf("System Ready.\n");
+
+    while(1)
+    {
+        if (g_button_pressed)
+        {
+            // 채터링 방지
+            for(volatile int i=0; i<200000; i++);
+
+            g_button_press_count++;
+            printf("Count: %lu\n", g_button_press_count);
+
+            // LED 토글 (상태 반전)
+            // LED가 안 켜졌다면, PA5가 Output 모드가 아니었기 때문일 겁니다.
+            // 위에서 클럭 안정화를 했으니 이제 확실히 바뀔 겁니다.
+            *pGPIOA_ODR ^= (1 << 5);
+
+            g_button_pressed = 0;
+        }
+    }
+}

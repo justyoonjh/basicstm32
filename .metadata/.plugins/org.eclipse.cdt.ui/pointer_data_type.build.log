@@ -1,15 +1,6 @@
-21:46:56 **** Incremental Build of configuration Debug for project pointer_data_type ****
+11:20:26 **** Incremental Build of configuration Debug for project pointer_data_type ****
 make all 
-Building file: ../pointer.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-Finished building: ../pointer.c
- 
-Building target: pointer_data_type
-Invoking: GCC C Linker
-gcc  -o "pointer_data_type" ./pointer.o   
-Finished building target: pointer_data_type
- 
+make: 'all'을(를) 위해 할 일이 없습니다.
 
-21:46:56 Build Finished. 0 errors, 0 warnings. (took 130ms)
+11:20:26 Build Finished. 0 errors, 0 warnings. (took 74ms)
 

@@ -1,15 +1,6 @@
-14:03:27 **** Incremental Build of configuration Debug for project ifstatement ****
+11:20:25 **** Incremental Build of configuration Debug for project ifstatement ****
 make all 
-Building file: ../vote.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"vote.d" -MT"vote.o" -o "vote.o" "../vote.c"
-Finished building: ../vote.c
- 
-Building target: ifstatement
-Invoking: GCC C Linker
-gcc  -o "ifstatement" ./vote.o   
-Finished building target: ifstatement
- 
+make: 'all'을(를) 위해 할 일이 없습니다.
 
-14:03:28 Build Finished. 0 errors, 0 warnings. (took 176ms)
+11:20:25 Build Finished. 0 errors, 0 warnings. (took 73ms)
 

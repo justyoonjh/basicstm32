@@ -1,0 +1,87 @@
+#include <stdint.h>
+#include <stdio.h> // printf 사용을 위해 필수
+
+// =============================================================
+// [ITM 배관 공사] printf가 죽지 않도록 길을 터주는 코드
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+// printf가 내부적으로 호출하는 함수 (우리가 가로채서 ITM으로 보냄)
+int _write(int file, char *ptr, int len)
+{
+    // ITM 포트가 열려있을 때만 전송 (안 그러면 멈출 수 있음)
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24)))
+    {
+        for (int i = 0; i < len; i++)
+        {
+            // FIFO가 빌 때까지 기다렸다가 한 글자씩 씀
+            while(!(*pITM_StimulusReg & 1));
+            *pITM_StimulusReg = *ptr++;
+        }
+    }
+    return len;
+}
+
+int main(void)
+{
+    // [1] FPU 활성화 (안전장치)
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20);
+
+    // [2] ITM 활성화 (printf 통로 개방)
+    *pDEMCR |= (1 << 24);          // TRCENA 켜기
+    *pITM_TraceEnReg |= (1 << 0);  // Port 0 켜기
+
+    // [3] 레지스터 주소 정의
+    volatile uint32_t *pClkCtrlReg     = (volatile uint32_t *)0x40023830;
+    volatile uint32_t *pGPIOA_MODER    = (volatile uint32_t *)0x40020000;
+    volatile uint32_t *pGPIOA_ODR      = (volatile uint32_t *)0x40020014;
+    volatile uint32_t *pGPIOC_MODER    = (volatile uint32_t *)0x40020800;
+    volatile uint32_t *pGPIOC_IDR      = (volatile uint32_t *)0x40020810;
+
+    // [4] 클럭 공급
+    *pClkCtrlReg |= (1 << 0) | (1 << 2); // GPIOA, GPIOC
+
+    volatile uint32_t temp = *pClkCtrlReg; // 지연
+    (void)temp;
+
+    // [5] 핀 설정
+    // PA5 (LED) -> Output
+    *pGPIOA_MODER &= ~(3 << 10);
+    *pGPIOA_MODER |= (1 << 10);
+
+    // PC13 (Button) -> Input
+    *pGPIOC_MODER &= ~(3 << 26);
+
+    printf("System Initialized.\n"); // 부팅 메시지
+
+    uint32_t count = 0;
+    uint8_t btn_flag = 0; // 한 번만 출력하기 위한 플래그
+
+    while(1)
+    {
+        // 버튼 상태 읽기 (PC13: 누르면 0)
+        uint32_t pin_state = (*pGPIOC_IDR >> 13) & 1;
+
+        if (pin_state == 0) // 눌림
+        {
+            *pGPIOA_ODR |= (1 << 5); // LED 켜기
+
+            if (btn_flag == 0) // 방금 눌렸다면
+            {
+                // 채터링 방지
+                for(volatile int i=0; i<200000; i++);
+
+                count++;
+                printf("Button Pressed: %lu\n", count); // 안전하게 출력
+                btn_flag = 1;
+            }
+        }
+        else // 뗌
+        {
+            *pGPIOA_ODR &= ~(1 << 5); // LED 끄기
+            btn_flag = 0;
+        }
+    }
+}

@@ -1,15 +1,6 @@
-19:56:53 **** Incremental Build of configuration Debug for project pointer ****
+11:20:25 **** Incremental Build of configuration Debug for project pointer ****
 make all 
-Building file: ../pointer.c
-Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"pointer.d" -MT"pointer.o" -o "pointer.o" "../pointer.c"
-Finished building: ../pointer.c
- 
-Building target: pointer
-Invoking: GCC C Linker
-gcc  -o "pointer" ./pointer.o   
-Finished building target: pointer
- 
+make: 'all'을(를) 위해 할 일이 없습니다.
 
-19:56:53 Build Finished. 0 errors, 0 warnings. (took 124ms)
+11:20:25 Build Finished. 0 errors, 0 warnings. (took 78ms)
 

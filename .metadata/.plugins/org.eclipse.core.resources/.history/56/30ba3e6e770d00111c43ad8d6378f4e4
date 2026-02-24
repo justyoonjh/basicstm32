@@ -1,0 +1,152 @@
+#include <stdint.h>
+#include <stdio.h>
+
+// [공유 변수] 인터럽트(ISR)와 메인(Main)이 소통하는 깃발
+volatile uint8_t g_button_pressed = 0;
+uint32_t g_button_press_count = 0;
+
+// =============================================================
+// [ITM 배관 공사] (기존과 동일)
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+void ITM_SendChar(uint8_t ch)
+{
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24)))
+    {
+        for (volatile int timeout = 0; timeout < 10000; timeout++)
+        {
+            if (*pITM_StimulusReg & 1)
+            {
+                *pITM_StimulusReg = ch;
+                break;
+            }
+        }
+    }
+}
+
+int _write(int file, char *ptr, int len)
+{
+    for (int i = 0; i < len; i++) ITM_SendChar(*ptr++);
+    return len;
+}
+
+// =============================================================
+// [레지스터 주소 정의]
+// =============================================================
+// 1. RCC (클럭)
+volatile uint32_t *pClkCtrlReg        = (volatile uint32_t *)0x40023830; // AHB1ENR
+volatile uint32_t *pClkCtrlRegApb2    = (volatile uint32_t *)0x40023844; // APB2ENR (SYSCFG용)
+
+// 2. GPIO
+volatile uint32_t *pGPIOA_MODER       = (volatile uint32_t *)0x40020000; // LED (PA5)
+volatile uint32_t *pGPIOA_ODR         = (volatile uint32_t *)0x40020014;
+volatile uint32_t *pGPIOC_MODER       = (volatile uint32_t *)0x40020800; // 버튼 (PC13)
+
+// 3. SYSCFG (외부 인터럽트 설정)
+// PC13을 EXTI13 라인에 연결하기 위해 EXTICR4 사용
+volatile uint32_t *pSYSCFG_EXTICR4    = (volatile uint32_t *)0x40013814;
+
+// 4. EXTI (외부 인터럽트 제어)
+volatile uint32_t *pEXTI_IMR          = (volatile uint32_t *)0x40013C00; // 마스크 (ON/OFF)
+volatile uint32_t *pEXTI_FTSR         = (volatile uint32_t *)0x40013C0C; // 하강 엣지 (Falling Trigger)
+volatile uint32_t *pEXTI_PR           = (volatile uint32_t *)0x40013C14; // 깃발 확인 (Pending)
+
+// 5. NVIC (인터럽트 관리자)
+// EXTI15_10은 인터럽트 번호 40번 -> ISER1 레지스터(32~63번 관리)의 8번째 비트
+volatile uint32_t *pNVIC_ISER1        = (volatile uint32_t *)0xE000E104;
+
+
+// =============================================================
+// [인터럽트 핸들러] (ISR)
+// 버튼을 누르면 CPU가 하던 일을 멈추고 여기로 점프합니다!
+// =============================================================
+void EXTI15_10_IRQHandler(void)
+{
+    // 1. 정말로 13번 라인(PC13)에서 신호가 왔는지 확인
+    if (*pEXTI_PR & (1 << 13))
+    {
+        // 2. "버튼 눌림!" 깃발 세우기
+        // (ISR 안에서 printf 같은 무거운 작업을 하면 에러 날 수 있으므로 깃발만 세우고 나갑니다)
+        g_button_pressed = 1;
+
+        // 3. 인터럽트 처리 완료 신고 (Pending Clear)
+        // [중요] '1'을 써야 0으로 지워집니다 (Write 1 to Clear)
+        *pEXTI_PR |= (1 << 13);
+    }
+}
+
+// =============================================================
+// [초기화 함수]
+// =============================================================
+void system_init(void)
+{
+    // 1. 클럭 공급
+    *pClkCtrlReg |= (1 << 0) | (1 << 2); // GPIOA(LED), GPIOC(버튼) 켜기
+    *pClkCtrlRegApb2 |= (1 << 14);       // SYSCFG 켜기 (인터럽트 연결용)
+
+    // 2. 핀 설정
+    // PA5 (LED) -> Output
+    *pGPIOA_MODER &= ~(3 << 10);
+    *pGPIOA_MODER |= (1 << 10);
+
+    // PC13 (버튼) -> Input
+    *pGPIOC_MODER &= ~(3 << 26); // 00
+
+    // 3. 인터럽트 선로 연결 (SYSCFG)
+    // EXTI13 라인에 Port C를 연결합니다. (Port A=0, B=1, C=2 ...)
+    // EXTICR4의 [7:4] 비트에 0x2(C)를 씁니다.
+    *pSYSCFG_EXTICR4 &= ~(0xF << 4);
+    *pSYSCFG_EXTICR4 |= (0x2 << 4);
+
+    // 4. 트리거 설정 (Falling Edge)
+    // 버튼을 누르는 순간(High -> Low)을 감지합니다.
+    *pEXTI_FTSR |= (1 << 13);
+
+    // 5. 인터럽트 켜기 (IMR)
+    // 13번 라인의 마스크를 벗깁니다.
+    *pEXTI_IMR |= (1 << 13);
+
+    // 6. NVIC 설정 (최종 승인)
+    // EXTI15_10 (40번) 인터럽트를 CPU가 받도록 허용합니다.
+    *pNVIC_ISER1 |= (1 << 8); // (40 - 32 = 8번 비트)
+}
+
+int main(void)
+{
+    // FPU 켜기
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20);
+
+    // ITM 초기화
+    *pDEMCR |= (1 << 24);
+    *pITM_TraceEnReg |= (1 << 0);
+
+    // 시스템 초기화 (GPIO, EXTI, NVIC)
+    system_init();
+
+    printf("ISR System Ready. Press Blue Button.\n");
+
+    while(1)
+    {
+        // 평소에는 여기서 아무것도 안 하고 놉니다. (혹은 다른 센서 처리)
+
+        if (g_button_pressed)
+        {
+            // ISR이 "버튼 눌렸어!" 하고 깃발을 세우면 여기서 처리합니다.
+
+            // 채터링 방지 (간단 지연)
+            for(volatile int i=0; i<200000; i++);
+
+            g_button_press_count++;
+            printf("Button Pressed (Interrupt): %lu\n", g_button_press_count);
+
+            // LED 토글 (상태 반전)
+            *pGPIOA_ODR ^= (1 << 5);
+
+            // 처리 끝났으니 깃발 내림
+            g_button_pressed = 0;
+        }
+    }
+}

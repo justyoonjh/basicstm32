@@ -1,0 +1,17 @@
+2026-02-23 16:07:37,072 [INFO] Activator:176 - 
+
+
+2026-02-23 16:07:37,077 [INFO] Activator:177 - !SESSION log4j initialized
+2026-02-23 16:07:40,963 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-02-23 16:22:50,061 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 2월 23, 2026 4:22:50 오후 org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+2026-02-23 16:22:50,062 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 경고: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-02-23 16:22:50,062 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-23 18:54:03,792 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] SWT SessionManagerDBus: Failed to UnregisterClient: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+2026-02-23 18:54:03,801 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] Exception in thread "ModalContext" org.eclipse.swt.SWTException: Device is disposed
+2026-02-23 18:54:03,815 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.swt.SWT.error(SWT.java:4922)
+2026-02-23 18:54:03,815 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.swt.SWT.error(SWT.java:4837)
+2026-02-23 18:54:03,816 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.swt.SWT.error(SWT.java:4808)
+2026-02-23 18:54:03,821 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.swt.widgets.Display.error(Display.java:1551)
+2026-02-23 18:54:03,822 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.swt.widgets.Display.asyncExec(Display.java:920)
+2026-02-23 18:54:03,822 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.jface.operation.AccumulatingProgressMonitor.done(AccumulatingProgressMonitor.java:198)
+2026-02-23 18:54:03,823 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 	at org.eclipse.jface.operation.ModalContext$ModalContextThread.run(ModalContext.java:133)

@@ -1,0 +1,132 @@
+#include <stdint.h>
+#include <stdio.h>
+
+// [공유 변수]
+// O3에서도 이 변수는 인터럽트에 의해 언제든 바뀔 수 있음을 명시 (삭제 방지)
+volatile uint8_t g_button_pressed = 0;
+uint32_t g_button_press_count = 0;
+
+// =============================================================
+// [ITM 설정]
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+void ITM_SendChar(uint8_t ch)
+{
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24)))
+    {
+        // [O3 대응] 타임아웃 카운터도 volatile로 선언하여 루프 삭제 방지
+        for (volatile int timeout = 0; timeout < 10000; timeout++)
+        {
+            if (*pITM_StimulusReg & 1)
+            {
+                *pITM_StimulusReg = ch;
+                break;
+            }
+        }
+    }
+}
+
+int _write(int file, char *ptr, int len)
+{
+    for (int i = 0; i < len; i++) ITM_SendChar(*ptr++);
+    return len;
+}
+
+// =============================================================
+// [O3 대응] 소프트웨어 지연 함수 분리
+// =============================================================
+// 컴파일러가 "아무 일도 안 하는 루프"라고 판단하고 삭제하는 것을 막기 위해
+// 루프 변수 'i'를 반드시 'volatile'로 선언해야 합니다.
+void software_delay(uint32_t count)
+{
+    for (volatile uint32_t i = 0; i < count; i++)
+    {
+        // volatile 변수를 읽고 쓰는 작업은 컴파일러가 생략할 수 없습니다.
+        // 따라서 이 루프는 O3 모드에서도 살아남아 시간을 끌어줍니다.
+        __asm("NOP"); // (옵션) 어셈블리 명령어로 "아무것도 하지 마"를 명시
+    }
+}
+
+// =============================================================
+// [레지스터 주소] (모두 volatile 필수)
+// =============================================================
+volatile uint32_t *pClkCtrlReg        = (volatile uint32_t *)0x40023830;
+volatile uint32_t *pClkCtrlRegApb2    = (volatile uint32_t *)0x40023844;
+
+volatile uint32_t *pGPIOA_MODER       = (volatile uint32_t *)0x40020000;
+volatile uint32_t *pGPIOA_ODR         = (volatile uint32_t *)0x40020014;
+volatile uint32_t *pGPIOC_MODER       = (volatile uint32_t *)0x40020800;
+
+volatile uint32_t *pSYSCFG_EXTICR4    = (volatile uint32_t *)0x40013814;
+volatile uint32_t *pEXTI_IMR          = (volatile uint32_t *)0x40013C00;
+volatile uint32_t *pEXTI_FTSR         = (volatile uint32_t *)0x40013C0C;
+volatile uint32_t *pEXTI_PR           = (volatile uint32_t *)0x40013C14;
+volatile uint32_t *pNVIC_ISER1        = (volatile uint32_t *)0xE000E104;
+
+
+void EXTI15_10_IRQHandler(void)
+{
+    if (*pEXTI_PR & (1 << 13))
+    {
+        g_button_pressed = 1;
+        *pEXTI_PR |= (1 << 13);
+    }
+}
+
+void system_init(void)
+{
+    *pClkCtrlReg |= (1 << 0) | (1 << 2);
+    *pClkCtrlRegApb2 |= (1 << 14);
+
+    // [O3 대응] Read-After-Write 안전장치 강화
+    // 컴파일러가 "읽어놓고 안 쓰네? 삭제!" 하지 않도록 volatile 변수에 저장
+    volatile uint32_t dummy = *pClkCtrlReg;
+    (void)dummy;
+
+    *pGPIOA_MODER &= ~(3 << 10);
+    *pGPIOA_MODER |= (1 << 10);
+
+    *pGPIOC_MODER &= ~(3 << 26);
+
+    *pSYSCFG_EXTICR4 &= ~(0xF << 4);
+    *pSYSCFG_EXTICR4 |= (0x2 << 4);
+
+    *pEXTI_FTSR |= (1 << 13);
+    *pEXTI_IMR |= (1 << 13);
+    *pNVIC_ISER1 |= (1 << 8);
+}
+
+int main(void)
+{
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20);
+
+    *pDEMCR |= (1 << 24);
+    *pITM_TraceEnReg |= (1 << 0);
+
+    system_init();
+
+    printf("System Ready (O3 Optimized).\n");
+
+    while(1)
+    {
+        // O3에서는 while 루프 내부가 비어있거나 의미 없어 보이면
+        // 루프 자체를 이상하게 변형시킬 수 있습니다.
+        // 하지만 g_button_pressed가 volatile이라서 매번 검사하므로 안전합니다.
+
+        if (g_button_pressed)
+        {
+            // [O3 대응] 지연 루프를 별도 함수로 분리하여 호출
+            software_delay(200000);
+
+            g_button_press_count++;
+            printf("Count: %lu\n", g_button_press_count);
+
+            *pGPIOA_ODR ^= (1 << 5);
+
+            g_button_pressed = 0;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void){
+	uint32_t studentAge[100];
+	printf("Size of an array = %lu\n",sizeof(studentAge));
+	printf("Base address of the array = %p\n",studentAge);
+	return 0;
+}

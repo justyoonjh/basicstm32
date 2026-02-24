@@ -1,0 +1,9 @@
+2026-02-18 21:49:29,029 [INFO] Activator:176 - 
+
+
+2026-02-18 21:49:29,034 [INFO] Activator:177 - !SESSION log4j initialized
+2026-02-18 21:49:33,806 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-02-18 21:55:38,428 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 2월 18, 2026 9:55:38 오후 org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+2026-02-18 21:55:38,429 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 경고: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-02-18 21:55:38,429 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-18 23:59:54,449 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 

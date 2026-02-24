@@ -1,0 +1,39 @@
+2026-02-19 13:06:01,039 [INFO] Activator:176 - 
+
+
+2026-02-19 13:06:01,045 [INFO] Activator:177 - !SESSION log4j initialized
+2026-02-19 13:06:06,044 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-02-19 13:13:06,906 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 2월 19, 2026 1:13:06 오후 org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+2026-02-19 13:13:06,908 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 경고: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-02-19 13:13:06,909 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-19 14:24:46,409 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 14:30:57,862 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 14:31:23,115 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 14:34:32,506 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 14:34:34,845 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 14:42:10,060 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 14:42:12,174 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 14:44:32,446 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 14:44:34,152 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 14:49:24,116 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 14:49:25,769 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 15:09:21,124 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 15:09:22,748 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 15:34:46,172 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 15:38:18,345 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 15:38:20,121 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 15:45:59,922 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-19 17:58:27,376 [INFO] Activator:176 - 
+
+
+2026-02-19 17:58:27,379 [INFO] Activator:177 - !SESSION log4j initialized
+2026-02-19 17:58:31,784 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 2월 19, 2026 5:58:31 오후 org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+2026-02-19 17:58:31,785 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 경고: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-02-19 17:58:31,786 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-19 17:58:32,135 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-02-19 18:39:26,429 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 18:39:28,447 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 18:39:31,316 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 18:39:32,945 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true
+2026-02-19 20:38:55,747 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=false
+2026-02-19 20:38:57,341 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] StartTraceHandler.execute(), success : Collect=true

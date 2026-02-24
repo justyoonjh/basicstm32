@@ -1,0 +1,10 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void){
+
+	uint8_t somedata[10] = {0xff, 0xff, 0xff};
+	int len = 10;
+	uint8_t somedata2[len];
+	return 0;
+}

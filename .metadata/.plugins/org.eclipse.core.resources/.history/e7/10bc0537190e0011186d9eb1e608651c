@@ -1,0 +1,10 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void){
+
+	uint8_t somedata[10] = {0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9};
+
+	printf("0th element Value : %x\n",somedata[0]);
+	return 0;
+}

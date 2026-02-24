@@ -1,0 +1,101 @@
+#include <stdint.h>
+#include <stdio.h>
+
+// =============================================================
+// [ITM 설정] printf 사용을 위한 필수 배관 공사
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+void ITM_Init(void) {
+    *pDEMCR |= (1 << 24);
+    *pITM_TraceEnReg |= (1 << 0);
+}
+
+void ITM_SendChar(uint8_t ch) {
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24))) {
+        while(!(*pITM_StimulusReg & 1));
+        *pITM_StimulusReg = ch;
+    }
+}
+
+int _write(int file, char *ptr, int len) {
+    for (int i = 0; i < len; i++) ITM_SendChar(*ptr++);
+    return len;
+}
+
+// =============================================================
+// [Main 함수]
+// =============================================================
+int main(void)
+{
+    // [안전장치] FPU 활성화
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20);
+
+    // ITM 초기화
+    ITM_Init();
+
+    // 1. 레지스터 주소 정의
+    // RCC (클럭 제어)
+    volatile uint32_t *pClkCtrlReg     = (volatile uint32_t *)0x40023830;
+
+    // GPIOA (LED - PA5)
+    volatile uint32_t *pGPIOA_MODER    = (volatile uint32_t *)0x40020000;
+    volatile uint32_t *pGPIOA_ODR      = (volatile uint32_t *)0x40020014;
+
+    // GPIOC (버튼 - PC13)
+    volatile uint32_t *pGPIOC_MODER    = (volatile uint32_t *)0x40020800;
+    volatile uint32_t *pGPIOC_IDR      = (volatile uint32_t *)0x40020810;
+
+    // 2. 클럭 공급 (가장 중요!)
+    // [수정] GPIOA(Bit 0)와 GPIOC(Bit 2) 둘 다 켜야 합니다.
+    *pClkCtrlReg |= (1 << 0) | (1 << 2);
+
+    // [안전장치] 클럭 안정화 대기
+    volatile uint32_t temp = *pClkCtrlReg;
+    (void)temp;
+
+    // 3. 핀 모드 설정
+    // PA5 (LED) -> Output (01)
+    *pGPIOA_MODER &= ~(3 << 10); // 청소
+    *pGPIOA_MODER |= (1 << 10);  // 설정
+
+    // PC13 (버튼) -> Input (00)
+    *pGPIOC_MODER &= ~(3 << 26); // 청소만 하면 00(Input)
+
+    uint32_t count = 0;
+    uint8_t btn_pressed = 0; // 버튼 상태 플래그
+
+    printf("System Started. Press the Blue Button.\n");
+
+    while(1)
+    {
+        // 4. 버튼 상태 읽기 (PC13)
+        // 회로도상 PC13은 누르면 0(Low), 떼면 1(High)입니다.
+        uint32_t pin_state = (*pGPIOC_IDR >> 13) & 1;
+
+        if (pin_state == 0) // 버튼 눌림!
+        {
+            // (A) LED 켜기
+            *pGPIOA_ODR |= (1 << 5);
+
+            // (B) 콘솔 출력 (누르고 있는 동안 한 번만 출력하기 위한 처리)
+            if (btn_pressed == 0) {
+                // 채터링 방지 지연
+                for(volatile int i=0; i<200000; i++);
+
+                count++;
+                printf("Button Pressed: %lu\n", count);
+                btn_pressed = 1; // "눌린 상태임" 표시
+            }
+        }
+        else // 버튼 뗌
+        {
+            // (C) LED 끄기
+            *pGPIOA_ODR &= ~(1 << 5);
+
+            btn_pressed = 0; // "뗸 상태임" 표시 (다음 클릭 대기)
+        }
+    }
+}

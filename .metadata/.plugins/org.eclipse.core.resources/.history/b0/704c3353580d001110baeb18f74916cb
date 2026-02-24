@@ -1,0 +1,133 @@
+#include <stdint.h>
+#include <stdio.h>
+
+// [공유 변수]
+volatile uint8_t g_button_pressed = 0;
+uint32_t g_button_press_count = 0;
+
+// =============================================================
+// [ITM 설정]
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+void ITM_Init(void)
+{
+    *pDEMCR |= (1 << 24);
+    *pITM_TraceEnReg |= (1 << 0);
+}
+
+void ITM_SendChar(uint8_t ch)
+{
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24)))
+    {
+        while(!(*pITM_StimulusReg & 1));
+        *pITM_StimulusReg = ch;
+    }
+}
+
+int _write(int file, char *ptr, int len)
+{
+    for (int i = 0; i < len; i++)
+    {
+        ITM_SendChar(*ptr++);
+    }
+    return len;
+}
+
+// =============================================================
+// [레지스터 주소 정의]
+// =============================================================
+// 1. EXTI & SYSCFG & NVIC (버튼 입력용)
+volatile uint32_t *pEXTIMaskReg       = (uint32_t*) (0x40013C00 + 0x00);
+volatile uint32_t *pEXTTIFallCtrlReg  = (uint32_t*) (0x40013C00 + 0x0C);
+volatile uint32_t *pEXTTIPendReg      = (uint32_t*) (0x40013C00 + 0x14);
+volatile uint32_t *pSYSCFG_EXTICR4    = (uint32_t*) (0x40013800 + 0x14);
+volatile uint32_t *pNVICIRQEnReg1     = (uint32_t*) (0xE000E100 + 0x04);
+
+// 2. RCC (클럭)
+volatile uint32_t *pClkCtrlReg        = (uint32_t*) (0x40023800 + 0x30);
+volatile uint32_t *pClkCtrlRegApb2    = (uint32_t*) (0x40023800 + 0x44);
+
+// 3. GPIO C (버튼 PC13)
+volatile uint32_t *pGPIOCModeReg      = (uint32_t*) (0x40020800 + 0x00);
+volatile uint32_t *pGPIOCPupdReg      = (uint32_t*) (0x40020800 + 0x0C);
+
+// 4. [추가] GPIO A (LED PA5) - 진단용
+volatile uint32_t *pGPIOAModeReg      = (uint32_t*) (0x40020000 + 0x00);
+volatile uint32_t *pGPIOAODRReg       = (uint32_t*) (0x40020000 + 0x14);
+
+
+// =============================================================
+// [초기화 함수]
+// =============================================================
+void button_init(void)
+{
+    // 1. 클럭 공급 (GPIOA, GPIOC, SYSCFG)
+    // GPIOA(Bit 0), GPIOC(Bit 2) 켜기
+    *pClkCtrlReg |= (1 << 0) | (1 << 2);
+    *pClkCtrlRegApb2 |= (1 << 14); // SYSCFG Enable
+
+    // 2. [추가] LED(PA5) 설정 -> Output
+    *pGPIOAModeReg &= ~(3 << 10); // 청소
+    *pGPIOAModeReg |= (1 << 10);  // Output (01)
+
+    // 3. 버튼(PC13) 설정 -> Input + Pull-up
+    *pGPIOCModeReg &= ~(3 << 26);
+    *pGPIOCPupdReg &= ~(3 << 26);
+    *pGPIOCPupdReg |= (1 << 26);  // Pull-up
+
+    // 4. 인터럽트 설정 (PC13 -> EXTI13)
+    *pSYSCFG_EXTICR4 &= ~(0xF << 4);
+    *pSYSCFG_EXTICR4 |= (0x2 << 4);
+    *pEXTTIFallCtrlReg |= (1 << 13);
+    *pEXTTIPendReg |= (1 << 13);
+    *pEXTIMaskReg |= (1 << 13);
+    *pNVICIRQEnReg1 |= (1 << 8);
+}
+
+void EXTI15_10_IRQHandler(void)
+{
+    if (*pEXTTIPendReg & (1 << 13))
+    {
+        g_button_pressed = 1;
+        *pEXTTIPendReg |= (1 << 13);
+    }
+}
+
+int main(void)
+{
+    // FPU 켜기
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20);
+
+    ITM_Init();
+
+    // 초기화 대기
+    for(volatile int i=0; i<10000; i++);
+
+    button_init();
+
+    while(1)
+    {
+        *pEXTIMaskReg &= ~(1 << 13);
+
+        if(g_button_pressed) {
+            // 디바운싱 지연
+            for(volatile uint32_t i = 0; i < 500000/2; i++);
+
+            g_button_press_count++;
+
+            // [진단 1] LED 토글 (눈으로 확인!)
+            // 버튼을 누를 때마다 LED 상태를 반전시킵니다.
+            *pGPIOAODRReg ^= (1 << 5);
+
+            // [진단 2] ITM 출력
+            printf("Button Pressed : %lu\n", g_button_press_count);
+
+            g_button_pressed = 0;
+        }
+
+        *pEXTIMaskReg |= (1 << 13);
+    }
+}

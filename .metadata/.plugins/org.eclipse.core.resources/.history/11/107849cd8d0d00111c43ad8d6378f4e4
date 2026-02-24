@@ -1,0 +1,18 @@
+#include <stdio.h>
+#include <stdint.h>
+
+struct DataSet{
+	char data1;
+	int data2;
+	int data3;
+	short data4;
+};
+
+int main() {
+	struct DataSet Set1 = {
+			0x11,
+			0xFFFFEEEE,
+			0x22,
+			0xABCD
+	};
+}

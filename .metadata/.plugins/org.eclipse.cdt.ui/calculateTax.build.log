@@ -1,6 +1,6 @@
-16:28:36 **** Incremental Build of configuration Debug for project calculateTax ****
+11:20:25 **** Incremental Build of configuration Debug for project calculateTax ****
 make all 
 make: 'all'을(를) 위해 할 일이 없습니다.
 
-16:28:36 Build Finished. 0 errors, 0 warnings. (took 69ms)
+11:20:25 Build Finished. 0 errors, 0 warnings. (took 72ms)
 

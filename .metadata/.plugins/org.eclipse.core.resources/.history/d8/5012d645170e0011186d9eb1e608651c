@@ -1,0 +1,11 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void){
+
+	uint8_t somedata[10] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
+
+	printf("2nd data item = %x\n", *(somedata + 1));
+	*(somedata + 1) = 0x9;
+	return 0;
+}

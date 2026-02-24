@@ -1,0 +1,45 @@
+#include <stdint.h>
+
+int main(void)
+{
+    // 1. 레지스터 주소 정의
+    volatile uint32_t *pClkCtrlReg     = (volatile uint32_t *)0x40023830; // RCC
+
+    volatile uint32_t *pGPIOA_MODER    = (volatile uint32_t *)0x40020000; // LED Port Mode
+    volatile uint32_t *pGPIOA_ODR      = (volatile uint32_t *)0x40020014; // LED Output
+
+    volatile uint32_t *pGPIOC_MODER    = (volatile uint32_t *)0x40020800; // Button Port Mode
+    volatile uint32_t *pGPIOC_IDR      = (volatile uint32_t *)0x40020810; // Button Input
+
+    // 2. 클럭 공급 (GPIOA, GPIOC)
+    // A(0번), C(2번) 비트 켜기
+    *pClkCtrlReg |= (1 << 0) | (1 << 2);
+
+    // [안전장치] 클럭 안정화 대기
+    volatile uint32_t temp = *pClkCtrlReg;
+    (void)temp;
+
+    // 3. 핀 설정
+    // PA5 (LED) -> Output (01)
+    *pGPIOA_MODER &= ~(3 << 10);
+    *pGPIOA_MODER |= (1 << 10);
+
+    // PC13 (Button) -> Input (00)
+    *pGPIOC_MODER &= ~(3 << 26);
+
+    while(1)
+    {
+        // 4. 버튼 상태 읽기 (PC13)
+        // 버튼 누름: 0 (Low), 버튼 뗌: 1 (High)
+        uint32_t pin_state = (*pGPIOC_IDR >> 13) & 1;
+
+        if (pin_state == 0) // 버튼 눌림!
+        {
+            *pGPIOA_ODR |= (1 << 5); // LED ON
+        }
+        else // 버튼 뗌
+        {
+            *pGPIOA_ODR &= ~(1 << 5); // LED OFF
+        }
+    }
+}

@@ -1,0 +1,18 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(){
+	int32_t nItem1, nItem2;
+	printf("Enter no elements of Array-1 and Array-2");
+	scanf("%ld %ld",&nItem1,&nItem2);
+
+	if((nItem1 < 0) || (nItem2 < 0)){
+
+		printf("Number of elements connot be negative\n");
+		return 0;
+
+	}
+
+
+	return 0;
+}

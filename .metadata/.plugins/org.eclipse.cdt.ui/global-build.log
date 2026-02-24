@@ -1,18 +1,12 @@
-17:41:58 **** Incremental Build of configuration Debug for project CalculateArea ****
+20:45:39 **** Incremental Build of configuration Debug for project macro ****
 make all 
 Building file: ../main.c
 Invoking: GCC C Compiler
-gcc -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"main.d" -MT"main.o" -o "main.o" "../main.c"
+gcc -DAREA_TRI -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"main.d" -MT"main.o" -o "main.o" "../main.c"
 Finished building: ../main.c
  
-Building target: CalculateArea
+Building target: macro
 Invoking: GCC C Linker
-gcc  -o "CalculateArea" ./main.o   
-Finished building target: CalculateArea
+gcc  -o "macro" ./main.o   
+Finished building target: macro
  
-17:42:03 **** Incremental Build of configuration Debug for project CalculateArea ****
-make all 
-make: 'all'을(를) 위해 할 일이 없습니다.
-17:42:16 **** Incremental Build of configuration Debug for project CalculateArea ****
-make all 
-make: 'all'을(를) 위해 할 일이 없습니다.

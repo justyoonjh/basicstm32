@@ -1,0 +1,10 @@
+11:18:36 **** Incremental Build of configuration Debug for project 010led_toggle_bitfields ****
+make -j4 all 
+arm-none-eabi-size  010led_toggle_bitfields.elf 
+   text	   data	    bss	    dec	    hex	filename
+    824	      0	   1568	   2392	    958	010led_toggle_bitfields.elf
+Finished building: default.size.stdout
+ 
+
+11:18:36 Build Finished. 0 errors, 0 warnings. (took 68ms)
+

@@ -1,0 +1,32 @@
+
+#include <stdio.h>
+#include <stdint.h>
+
+typedef struct{
+	char data1;
+	int data2;
+	char data3;
+	short data4;
+}DATASET_t;
+
+DATASET_t data;
+
+int main(void)
+{
+    data.data1 = 0xAA;
+    data.data2 = 0xFFFFAAAA;
+    data.data3 = 0x55;
+    data.data4 = 0xA5A5;
+
+    printf("Before : data.data1 = %X\n",data.data1);
+
+    DATASET_t *pData;
+
+    pData = &data;
+
+    pdata->data1 = 0x55;
+
+    printf("After : data.data1 = %X\n",data.data1);
+
+    for(;;);
+}

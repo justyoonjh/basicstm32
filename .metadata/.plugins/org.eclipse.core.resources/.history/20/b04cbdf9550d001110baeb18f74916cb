@@ -1,0 +1,139 @@
+#include <stdint.h>
+#include <stdio.h>
+
+// [공유 변수]
+volatile uint8_t g_button_pressed = 0;
+uint32_t g_button_press_count = 0;
+
+// =============================================================
+// [ITM (printf 출력용) 설정]
+// =============================================================
+volatile uint32_t *pITM_StimulusReg = (volatile uint32_t *) 0xE0000000;
+volatile uint32_t *pITM_TraceEnReg  = (volatile uint32_t *) 0xE0000E00;
+volatile uint32_t *pDEMCR           = (volatile uint32_t *) 0xE000EDFC;
+
+void ITM_Init(void)
+{
+    *pDEMCR |= (1 << 24);
+    *pITM_TraceEnReg |= (1 << 0);
+}
+
+void ITM_SendChar(uint8_t ch)
+{
+    if ((*pITM_TraceEnReg & 1) && (*pDEMCR & (1 << 24)))
+    {
+        while(!(*pITM_StimulusReg & 1));
+        *pITM_StimulusReg = ch;
+    }
+}
+
+int _write(int file, char *ptr, int len)
+{
+    for (int i = 0; i < len; i++)
+    {
+        ITM_SendChar(*ptr++);
+    }
+    return len;
+}
+
+// =============================================================
+// [레지스터 주소 정의] (STM32F446RE)
+// =============================================================
+// 1. EXTI (외부 인터럽트)
+volatile uint32_t *pEXTIMaskReg       = (uint32_t*) (0x40013C00 + 0x00); // IMR
+volatile uint32_t *pEXTTIFallCtrlReg  = (uint32_t*) (0x40013C00 + 0x0C); // FTSR (하강 엣지)
+volatile uint32_t *pEXTTIPendReg      = (uint32_t*) (0x40013C00 + 0x14); // PR
+
+// 2. SYSCFG (시스템 설정 - 핀 연결)
+// EXTICR4 (External Interrupt Configuration Register 4) : EXTI15~12 관리
+volatile uint32_t *pSYSCFG_EXTICR4    = (uint32_t*) (0x40013800 + 0x14);
+
+// 3. RCC (클럭)
+volatile uint32_t *pClkCtrlReg        = (uint32_t*) (0x40023800 + 0x30); // AHB1ENR
+volatile uint32_t *pClkCtrlRegApb2    = (uint32_t*) (0x40023800 + 0x44); // APB2ENR
+
+// 4. GPIO C (파란 버튼은 PC13)
+volatile uint32_t *pGPIOCModeReg      = (uint32_t*) (0x40020800 + 0x00);
+
+// 5. NVIC (인터럽트 관리자)
+// ISER1: 32번~63번 인터럽트 관리 (EXTI15_10은 40번)
+volatile uint32_t *pNVICIRQEnReg1     = (uint32_t*) (0xE000E100 + 0x04);
+
+
+// =============================================================
+// [초기화 함수] 파란 버튼(PC13) 설정
+// =============================================================
+void button_init(void)
+{
+    // 1. 클럭 공급
+    *pClkCtrlReg |= (1 << 2);      // GPIOC Enable (Bit 2)
+    *pClkCtrlRegApb2 |= (1 << 14); // SYSCFG Enable
+
+    // 2. PC13 핀 모드 설정 -> Input (00)
+    // 13번 핀은 26, 27번 비트 사용
+    *pGPIOCModeReg &= ~(3 << 26);
+
+    // 3. SYSCFG 설정: EXTI13 라인에 Port C 연결
+    // EXTICR4의 2번째 블록([7:4]비트)에 '0010'(Port C)를 씀
+    *pSYSCFG_EXTICR4 &= ~(0xF << 4); // 청소
+    *pSYSCFG_EXTICR4 |= (0x2 << 4);  // 설정 (C=0x2)
+
+    // 4. EXTI 설정: Falling Edge (누를 때 감지)
+    // 파란 버튼 회로 특성상 누르면 0V가 됨 -> 하강 엣지 사용
+    *pEXTTIFallCtrlReg |= (1 << 13); // 13번 라인 하강 감지
+
+    // 5. 인터럽트 마스크 해제 (IMR)
+    *pEXTIMaskReg |= (1 << 13); // 13번 라인 켜기
+
+    // 6. NVIC 설정: EXTI15_10 인터럽트 켜기 (Position 40)
+    // 40번 인터럽트는 ISER1 레지스터의 (40-32) = 8번 비트입니다.
+    *pNVICIRQEnReg1 |= (1 << 8);
+}
+
+// =============================================================
+// [인터럽트 핸들러] EXTI15_10 (10~15번 라인 통합 처리)
+// =============================================================
+void EXTI15_10_IRQHandler(void)
+{
+    // 13번 라인(PC13)에서 신호가 왔는지 확인
+    if (*pEXTTIPendReg & (1 << 13))
+    {
+        g_button_pressed = 1;
+
+        // 깃발 청소 (Pending Clear)
+        *pEXTTIPendReg |= (1 << 13);
+    }
+}
+
+// =============================================================
+// [Main 함수]
+// =============================================================
+int main(void)
+{
+    // FPU 켜기
+    *((volatile uint32_t *)0xE000ED88) |= (0xF << 20);
+
+    ITM_Init();    // ITM 초기화
+    button_init(); // 버튼 초기화
+
+    while(1)
+    {
+        // 원자적 접근을 위해 잠시 끄기 (13번)
+        *pEXTIMaskReg &= ~(1 << 13);
+
+        if(g_button_pressed) {
+            // 채터링 방지
+            for(volatile uint32_t i = 0; i < 500000/2; i++);
+
+            g_button_press_count++;
+
+            // 데이터 출력
+            printf("Blue Button Pressed : %lu\n", g_button_press_count);
+
+            g_button_pressed = 0;
+        }
+
+        // 다시 켜기
+        *pEXTIMaskReg |= (1 << 13);
+    }
+}

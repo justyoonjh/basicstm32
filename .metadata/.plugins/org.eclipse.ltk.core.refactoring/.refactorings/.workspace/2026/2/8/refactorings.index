@@ -1,0 +1,7 @@
+1771223178047	Delete resource 'bitonoff/main.c'
+1771325096795	Rename resource 'led_on'
+1771478370685	Delete resource '008button_ISR'
+1771478518904	Delete resource '008button_ISR/Startup/startup_stm32f407vgtx.s'
+1771478525502	Delete resource '008button_ISR/STM32F407VGTX_FLASH.ld'
+1771478529269	Delete resource '008button_ISR/STM32F407VGTX_RAM.ld'
+1771478548851	Delete resource '008button_ISR'

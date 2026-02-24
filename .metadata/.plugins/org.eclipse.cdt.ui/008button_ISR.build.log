@@ -1,0 +1,10 @@
+14:22:14 **** Incremental Build of configuration Debug for project 008button_ISR ****
+make -j4 all 
+arm-none-eabi-gcc -mcpu=cortex-m4 -g3 -c -x assembler-with-cpp -MMD -MP -MF"Startup/startup_stm32f446retx.d" -MT"Startup/startup_stm32f446retx.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Startup/startup_stm32f446retx.o" "../Startup/startup_stm32f446retx.s"
+Error: Cannot find the specified linker script. Check the linker settings in the build configuration.
+make: *** [makefile:86: fail-specified-linker-script-missing] Error 2
+make: *** Waiting for unfinished jobs....
+"make -j4 all" terminated with exit code 2. Build might be incomplete.
+
+14:22:14 Build Failed. 3 errors, 0 warnings. (took 73ms)
+

@@ -1,0 +1,24 @@
+2026-02-17 10:38:56,828 [INFO] Activator:176 - 
+
+
+2026-02-17 10:38:56,832 [INFO] Activator:177 - !SESSION log4j initialized
+2026-02-17 10:39:01,260 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-02-17 11:32:20,100 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 2월 17, 2026 11:32:20 오전 org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+2026-02-17 11:32:20,102 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 경고: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-02-17 11:32:20,102 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-17 13:01:42,928 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-17 15:38:59,544 [INFO] Activator:176 - 
+
+
+2026-02-17 15:38:59,547 [INFO] Activator:177 - !SESSION log4j initialized
+2026-02-17 15:39:05,177 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-02-17 15:39:10,348 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 2월 17, 2026 3:39:10 오후 org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+2026-02-17 15:39:10,349 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 경고: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-02-17 15:39:10,350 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2026-02-17 20:24:50,920 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2026-02-17 20:24:52,924 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2026-02-17 20:24:54,927 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2026-02-17 20:25:08,255 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2026-02-17 20:25:10,257 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2026-02-17 20:25:12,260 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2026-02-17 23:31:39,080 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 

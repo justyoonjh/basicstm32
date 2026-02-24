@@ -1,0 +1,22 @@
+/*
+ * main.h
+ *
+ *  Created on: 2026. 2. 20.
+ *      Author: justjhst
+ */
+
+#ifndef MAIN_H_
+#define MAIN_H_
+
+typedef struct{
+	uint32_t gpioaen : 1;
+	uint32_t gpioben : 1;
+	uint32_t gpiocen : 1;
+	uint32_t gpioden : 1;
+	uint32_t gpioeen : 1;
+	uint32_t gpiofen : 1;
+	uint32_t gpiogen : 1;
+	uint32_t gpiohen : 1;
+}RCC_AHB1ENR_t;
+
+#endif /* MAIN_H_ */
